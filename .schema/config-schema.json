@@ -218,7 +218,8 @@
     "Mapping": {
       "type": "object",
       "additionalProperties": true,
-      "title": "Mapping"
+      "title": "Mapping",
+      "description": "Where to read each message field in the response: a field name, or a path with dots for nested fields and positions for list items ('data.text', '0.text')"
     },
     "Proxy": {
       "type": "object",

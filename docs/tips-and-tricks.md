@@ -201,6 +201,18 @@ message:
   content: "Message could not be loaded"
 ```
 
+Fields nested deeper are reached with dots, and list items by their position. For example, <https://icanhazdadjoke.com/slack> answers with `{ "attachments": [{ "text": "…" }] }`:
+
+```yml
+message:
+  url: https://icanhazdadjoke.com/slack
+  mapping:
+    content: 'attachments.0.text'
+  title: "Dad joke"
+```
+
+Keep paths in quotes: unquoted, YAML reads a path like `1.0` as the number `1`.
+
 #### `by @JamiePhonic`
 
 Homer allows you to set a "message" that will appear at the top of the page, however, you can also supply a `url:`.

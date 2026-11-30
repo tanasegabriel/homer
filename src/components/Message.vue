@@ -19,6 +19,7 @@
 <script>
 import fetchOptions from "@/utils/fetchOptions.js";
 import sanitizeHtml from "@/utils/sanitizeHtml.js";
+import readJsonField from "@/utils/readJsonField.js";
 
 export default {
   name: "Message",
@@ -122,11 +123,13 @@ export default {
     },
 
     mapRemoteMessage: function (message) {
-      let mapped = {};
-      // map property from message into mapped according to mapping config (only if field has a value):
-      for (const prop in this.item.mapping)
-        if (message[this.item.mapping[prop]])
-          mapped[prop] = message[this.item.mapping[prop]];
+      const mapped = {};
+      for (const [prop, field] of Object.entries(this.item.mapping)) {
+        const value = readJsonField(message, field);
+        if (value) {
+          mapped[prop] = value;
+        }
+      }
       return mapped;
     },
   },
