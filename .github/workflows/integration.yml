@@ -12,15 +12,24 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  version:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check version
+        run: node scripts/release-version.js
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Set up
         uses: $/.github/actions/setup
-      - name: Check version
-        if: github.event_name == 'pull_request'
-        run: node scripts/release-version.js
       - name: Run ESLint
         run: pnpm exec eslint . --max-warnings=0
       - name: Check formatting
