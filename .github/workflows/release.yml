@@ -210,8 +210,9 @@ jobs:
             repo="${REPOSITORY#*/}"
             dockerhub="docker.io/${DOCKERHUB_USERNAME,,}/${repo,,}"
           fi
+          attest="${dockerhub%% *}"
           {
-            echo "ghcr=$ghcr"
+            echo "attest=${attest:-$ghcr}"
             echo "names=$ghcr $dockerhub"
             echo "dockerhub=$([ -n "$dockerhub" ] && echo true || echo false)"
           } >> "$GITHUB_OUTPUT"
@@ -254,7 +255,7 @@ jobs:
         id: image-provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ${{ steps.names.outputs.ghcr }}
+          subject-name: ${{ steps.names.outputs.attest }}
           subject-digest: ${{ env.DIGEST }}
           push-to-registry: true
           create-storage-record: false
@@ -262,7 +263,7 @@ jobs:
         id: image-sbom
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ${{ steps.names.outputs.ghcr }}
+          subject-name: ${{ steps.names.outputs.attest }}
           subject-digest: ${{ env.DIGEST }}
           sbom-path: release/homer.spdx.json
           push-to-registry: true
@@ -273,7 +274,7 @@ jobs:
           ZIP_SBOM: ${{ steps.zip-sbom.outputs.bundle-path }}
           IMAGE_PROVENANCE: ${{ steps.image-provenance.outputs.bundle-path }}
           IMAGE_SBOM: ${{ steps.image-sbom.outputs.bundle-path }}
-          IMAGE: ${{ steps.names.outputs.ghcr }}@${{ env.DIGEST }}
+          IMAGE: ${{ steps.names.outputs.attest }}@${{ env.DIGEST }}
         working-directory: release
         run: |
           cat "$ZIP_PROVENANCE" "$ZIP_SBOM" > homer.zip.sigstore.jsonl
